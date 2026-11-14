@@ -76,7 +76,8 @@ and add `--fix` to disable what came back (with the same guards).
 ## Tested on
 
 - Xiaomi Redmi Note 10 Pro (MIUI 13, Android 12), over Wi-Fi with `tools/connect.py`, from Windows 11:
-  83 packages disabled, nothing re-enabled after a reboot.
+  82 packages disabled, nothing re-enabled after a reboot.
+  Found along the way: MIUI Gallery crashes without Mi Account (`com.xiaomi.account`); keep it if you use the Gallery.
 
 ## Tests
 

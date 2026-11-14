@@ -46,6 +46,9 @@ Build the lists
   wallpaper without it), the FM radio, the OEM cloud backup, Google Wallet/Pay for tap-to-pay, Android
   Auto, Find My Device, the emergency/SOS app.
 - `40-advanced.txt`: only touch it if I ask for more. Ask about each feature in plain words first.
+  Known dependency: on Xiaomi (MIUI 13) the Gallery crashes at start without Mi Account
+  (`com.xiaomi.account`), so keep it if I keep the Xiaomi Gallery. After each list, open the apps I kept
+  (gallery, camera, file manager) once, not just the home screen.
 - Packages listed as unknown or Expert in `report.md`: leave them alone. If I insist on one, read
   `dumpsys package <name>` first, tell me what it does, and use `--allow-expert` only with my OK.
 - Never edit `tools/common.py` to get around a refusal. If the tool refuses a package, that package stays.
