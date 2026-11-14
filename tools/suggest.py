@@ -10,6 +10,8 @@ Writes lists/<serial>/:
   report.md           counts, Expert/Unsafe packages present, and system packages UAD does not know
 Nothing on the phone is changed.
 """
+from __future__ import annotations
+
 import argparse
 import re
 import sys

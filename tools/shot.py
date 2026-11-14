@@ -4,6 +4,8 @@
 Usage: python3 tools/shot.py shots/01-home.png [HOME|BACK|APP_SWITCH|...]
 The phone must be unlocked. Banking and DRM apps give black screenshots; that is the app, not damage.
 """
+from __future__ import annotations
+
 import subprocess
 import sys
 import time

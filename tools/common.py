@@ -137,7 +137,17 @@ def role_holders(role: str) -> set[str]:
     out = shell(f"cmd role get-role-holders --user 0 {role}")
     if "Unknown command" in out or "Exception" in out:
         out = shell(f"cmd role get-role-holders {role}")
-    return {p for p in re.split(r"[;\s]+", out.strip()) if PKG_RE.match(p)}
+    found = {p for p in re.split(r"[;\s]+", out.strip()) if PKG_RE.match(p)}
+    if found:
+        return found
+    # Android 9 and older have no role service ("Can't find service: role"): ask the older settings.
+    if role.endswith(".DIALER"):
+        out = shell("telecom get-default-dialer")
+    elif role.endswith(".SMS"):
+        out = shell("settings get secure sms_default_application")
+    else:
+        return set()
+    return {p for p in out.split() if PKG_RE.match(p)}
 
 
 def home_owner() -> str:
@@ -166,8 +176,17 @@ def default_ime() -> str:
 
 
 def enabled_imes() -> set[str]:
-    out = shell("ime list -s")
-    return {l.split("/")[0] for l in out.split() if "/" in l}
+    # Readable without extra permissions; `ime list` is blocked on some skins (MIUI throws SecurityException).
+    # Voice typing and autofill services are input methods too, but you can't type with them,
+    # so they don't count as a spare keyboard.
+    def keyboards(entries) -> set[str]:
+        return {e.split("/")[0] for e in entries if "/" in e
+                and not re.search(r"voice|autofill", e, re.I)}
+    out = shell("settings get secure enabled_input_methods").strip()
+    found = keyboards(e.split(";")[0] for e in out.split(":"))
+    if not found:
+        found = keyboards(shell("ime list -s").split())
+    return {p for p in found if PKG_RE.match(p)}
 
 
 # --------------------------------------------------------------------------- UAD-ng list

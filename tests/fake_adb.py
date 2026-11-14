@@ -104,7 +104,18 @@ elif cmd[:3] == ["cmd", "package", "query-activities"]:
         if p in installed and p not in s["disabled"]:
             print(f"{p}/.Main")
 elif cmd[:2] == ["settings", "get"]:
-    print(f"{s['ime']}/.Ime" if cmd[-1] == "default_input_method" else "null")
+    if cmd[-1] == "default_input_method":
+        print(f"{s['ime']}/.Ime")
+    elif cmd[-1] == "enabled_input_methods" and not s.get("ime_list_only"):
+        print(":".join(f"{p}/.Ime" for p in s["imes"]))
+    elif cmd[-1] == "sms_default_application" and s["roles"].get("SMS"):
+        print(s["roles"]["SMS"])
+    else:
+        print("null")
+elif cmd[:2] == ["telecom", "get-default-dialer"]:
+    print(s["roles"].get("DIALER", ""))
+elif cmd[:3] == ["cmd", "role", "get-role-holders"] and s.get("old_android"):
+    print("cmd: Can't find service: role")
 elif cmd[:2] == ["settings", "list"]:
     print("a=1")
 elif cmd[:2] == ["ime", "list"]:

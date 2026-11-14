@@ -15,6 +15,8 @@ ranges or ports, so it only sees phones whose owner has turned Wireless debuggin
 With --model, only a phone whose model or market name contains that text is kept; other devices are
 disconnected again. Prints the serial to use as PHONE_SERIAL for the other tools.
 """
+from __future__ import annotations
+
 import argparse
 
 import re

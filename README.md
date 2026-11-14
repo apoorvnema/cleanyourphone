@@ -73,6 +73,22 @@ Or without these tools: `adb shell pm enable --user 0 <package>` (disabled) or
 Updates can turn things back on or add new bloat. Run `python3 tools/check.py lists/<serial>/*.txt`,
 and add `--fix` to disable what came back (with the same guards).
 
+## Which phones and Android versions
+
+| | Works? |
+|---|---|
+| Any brand (Xiaomi/Redmi/POCO, Samsung, Realme/OPPO/OnePlus, Vivo/iQOO, Motorola, Nothing, Pixel...) | Yes. UAD-ng rates about 5,400 packages across brands; packages it doesn't know are left alone. |
+| Android 5 and newer | Yes, over USB. |
+| Wi-Fi with `tools/connect.py` | Android 11 and newer (Wireless debugging). Older phones: use a USB cable. |
+| Phone/SMS default-app guard | Android 10+ through roles, Android 6-9 through the older settings. |
+| Keyboard guard | Uses the readable `enabled_input_methods` setting, so it also works where `ime list` is blocked (MIUI). |
+| Some Samsung and Xiaomi system apps | The phone may refuse to disable them. `--uninstall-fallback` (only with the owner's OK) removes them for user 0; `restore.py` brings them back. |
+| After a system update | Some skins turn packages back on. `tools/check.py ... --fix` turns them off again. |
+| Python | 3.8 or newer, on Windows, macOS or Linux (tests run on 3.8 and 3.12). |
+
+Apps can depend on each other in ways no list knows (MIUI Gallery needs Mi Account), so go one list at
+a time and open the apps you kept after each one.
+
 ## Tested on
 
 - Xiaomi Redmi Note 10 Pro (MIUI 13, Android 12), over Wi-Fi with `tools/connect.py`, from Windows 11:

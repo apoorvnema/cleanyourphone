@@ -107,6 +107,37 @@ class ToolsTest(unittest.TestCase):
         for word in ("Expert", "Home launcher", "keyboard", "dialer"):
             self.assertIn(word, r.stdout)
 
+    def test_guards_on_old_android_and_blocked_ime_list(self):
+        s = self.st()
+        s.update({"old_android": True, "ime_list_only": True,
+                  "roles": {"DIALER": "com.google.android.dialer", "SMS": "com.miui.analytics"}})
+        self.state.write_text(json.dumps(s))
+        r = self.run_tool("disable.py", self.lst("com.google.android.dialer", "com.miui.analytics",
+                                                 "com.google.android.inputmethod.latin", "com.miui.msa.global"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.st()["disabled"], ["com.miui.msa.global"])
+        self.assertIn("default dialer", r.stdout)
+        self.assertIn("default sms", r.stdout)
+        self.assertIn("keyboard", r.stdout)
+
+    def test_disabled_keyboard_does_not_count_as_spare(self):
+        s = self.st()
+        s.update({"imes": ["com.google.android.inputmethod.latin", "com.miui.expertthing"],
+                  "disabled": ["com.miui.expertthing"]})
+        self.state.write_text(json.dumps(s))
+        r = self.run_tool("disable.py", self.lst("com.google.android.inputmethod.latin"))
+        self.assertIn("keyboard", r.stdout)
+        self.assertNotIn("com.google.android.inputmethod.latin", self.st()["disabled"])
+
+    def test_voice_typing_does_not_count_as_spare_keyboard(self):
+        s = self.st()
+        s["imes"] = ["com.google.android.inputmethod.latin",
+                     "com.google.android.tts/.asr.voiceime.VoiceInputMethodService"]
+        self.state.write_text(json.dumps(s))
+        r = self.run_tool("disable.py", self.lst("com.google.android.inputmethod.latin"))
+        self.assertIn("keyboard", r.stdout)
+        self.assertNotIn("com.google.android.inputmethod.latin", self.st()["disabled"])
+
     def test_uninstall_fallback_and_restore(self):
         r = self.run_tool("disable.py", self.lst("com.miui.protected"))
         self.assertIn("FAILED", r.stdout)

@@ -7,6 +7,8 @@ Usage:
   python3 tools/restore.py --list FILE     # turn back on every package in a list (no record needed)
   python3 tools/restore.py --package NAME  # just one package
 """
+from __future__ import annotations
+
 import argparse
 import json
 import sys

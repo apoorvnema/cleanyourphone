@@ -4,6 +4,8 @@
 Usage: python3 tools/backup.py            -> backup/<serial>-<time>/
 Nothing on the phone is changed.
 """
+from __future__ import annotations
+
 import sys
 from pathlib import Path
 

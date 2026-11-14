@@ -15,6 +15,8 @@ Skips (with a message):
   - the current keyboard while no other keyboard is enabled
   - the default Phone and SMS apps
 """
+from __future__ import annotations
+
 import argparse
 import sys
 import time
@@ -79,7 +81,7 @@ def main() -> None:
     # Keyboard guard.
     ime = c.default_ime()
     if ime and ime in todo:
-        if not (c.enabled_imes() - set(todo) - {ime}):
+        if not (c.enabled_imes() - set(todo) - disabled - {ime}):
             skip[ime] = "it is the keyboard and no other keyboard is enabled (install and enable one first)"
     # Phone / SMS role guard.
     for role in ("DIALER", "SMS"):

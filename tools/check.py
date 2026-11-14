@@ -4,6 +4,8 @@
 Usage: python3 tools/check.py lists/<serial>/10-background.txt [more lists...] [--fix]
 --fix runs disable.py again on the packages that came back (same safety checks).
 """
+from __future__ import annotations
+
 import argparse
 import subprocess
 import sys
