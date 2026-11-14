@@ -21,7 +21,41 @@ def plist(pkgs):
 
 if args == ["devices"]:
     print("List of devices attached")
-    print(f"{s['serial']}\tdevice")
+    if s.get("online", True):
+        print(f"{s['serial']}\tdevice")
+    sys.exit(0)
+if args[:1] == ["start-server"]:
+    sys.exit(0)
+if args[:1] == ["disconnect"]:
+    s["online"] = False
+    save()
+    sys.exit(0)
+if args[:2] == ["mdns", "check"]:
+    print("mdns daemon version [fake]")
+    sys.exit(0)
+if args[:2] == ["mdns", "services"]:
+    print("List of discovered mdns services")
+    for name, typ, addr in s.get("mdns", []):
+        print(f"{name}\t{typ}.\t{addr}")
+    sys.exit(0)
+if args[:1] == ["pair"]:
+    if args[2] == s.get("pair_code"):
+        s["paired"] = True
+        s["mdns"] = [m for m in s["mdns"] if m[1] != "_adb-tls-pairing._tcp"]
+        s["mdns"].append([s["mdns_name"], "_adb-tls-connect._tcp", s["connect_addr"]])
+        save()
+        print(f"Successfully paired to {args[1]} [guid=adb-FAKE]")
+    else:
+        print("Failed: Wrong password or connection was dropped.")
+    sys.exit(0)
+if args[:1] == ["connect"]:
+    if args[1] == s.get("connect_addr") and s.get("paired"):
+        s["online"] = True
+        s["serial"] = args[1]
+        save()
+        print(f"connected to {args[1]}")
+    else:
+        print(f"failed to connect to {args[1]}")
     sys.exit(0)
 if args[:3] == ["exec-out", "screencap", "-p"]:
     sys.stdout.buffer.write(b"\x89PNG" + b"0" * 500)
@@ -80,6 +114,7 @@ elif cmd[:3] == ["cmd", "role", "get-role-holders"]:
     print(s["roles"].get(cmd[-1].split(".")[-1], ""))
 elif cmd[0] == "getprop":
     props = {"ro.product.manufacturer": "Xiaomi", "ro.product.model": "Redmi Note 13",
+             "ro.product.marketname": "Redmi Note 13",
              "ro.build.version.release": "14", "ro.build.version.sdk": "34"}
     print(props.get(cmd[1], "") if len(cmd) > 1 else "\n".join(f"[{k}]: [{v}]" for k, v in props.items()))
 elif cmd[0] == "input":

@@ -15,12 +15,17 @@ package data from [Universal Android Debloater Next Generation](https://github.c
 
 1. Install [platform-tools](https://developer.android.com/tools/releases/platform-tools) so `adb` works, and Python 3.8+.
 2. On the phone, turn on Developer options → **USB debugging** (Xiaomi: also **USB debugging (Security settings)**). Plug it in.
-3. `git clone <this repo> && cd cleanyourphone && claude`
+3. `git clone https://github.com/samgoku26/cleanyourphone && cd cleanyourphone && claude`
 4. Paste the prompt from [PROMPT.md](PROMPT.md) with your phone model filled in.
+
+**Windows:** the commands below say `python3`; on Windows use `python` (install Python from python.org or
+`winget install Python.Python.3.12`, and platform-tools with `winget install Google.PlatformTools`).
+Wireless debugging (`adb pair`) needs platform-tools 30 or newer; older copies bundled with other apps won't pair.
 
 ## By hand
 
 ```bash
+python3 tools/connect.py --model "Note 10 Pro"              # find the phone on Wi-Fi by itself
 python3 tools/backup.py                                   # save current state
 python3 tools/suggest.py                                  # write lists/<serial>/*.txt + report.md
 # review lists/<serial>/10-background.txt, uncomment apps you don't use in 20-apps.txt / 30-google.txt
@@ -30,6 +35,15 @@ python3 tools/shot.py shots/01.png HOME                   # look at the result
 adb reboot
 python3 tools/check.py lists/<serial>/*.txt               # after reboot or a system update
 ```
+
+## Connecting over Wi-Fi
+
+Turn on Developer options → **Wireless debugging** on the phone (Android 11+, same Wi-Fi as the computer).
+`tools/connect.py` finds the phone by listening for its own mDNS announcement (it does not scan your
+network). The first time, tap **Pair device with pairing code** and type the 6-digit code when asked.
+After that it reconnects without a code.
+Android switches Wireless debugging **off at every restart**: turn it on again after a reboot and
+run `connect.py`; no new code is needed. `--model` keeps only the phone you mean when others are around.
 
 ## Undo
 
@@ -59,6 +73,11 @@ Or without these tools: `adb shell pm enable --user 0 <package>` (disabled) or
 Updates can turn things back on or add new bloat. Run `python3 tools/check.py lists/<serial>/*.txt`,
 and add `--fix` to disable what came back (with the same guards).
 
+## Tested on
+
+- Xiaomi Redmi Note 10 Pro (MIUI 13, Android 12), over Wi-Fi with `tools/connect.py`, from Windows 11:
+  83 packages disabled, nothing re-enabled after a reboot.
+
 ## Tests
 
 `python3 -m unittest discover tests` runs the tools against a fake `adb`, with no phone needed.
@@ -67,3 +86,4 @@ and add `--fix` to disable what came back (with the same guards).
 
 Use at your own risk. Test one list at a time, and check calls, SMS, data, camera and unlock between lists.
 UAD-ng's list is GPL-3.0 and is downloaded at run time, not included in this repo.
+The code in this repo is MIT-licensed (see [LICENSE](LICENSE)).

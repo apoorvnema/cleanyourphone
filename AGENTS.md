@@ -31,6 +31,7 @@ Instructions for coding agents (Claude Code, Codex, Gemini CLI, Cursor...) worki
 |---|---|
 | `PROMPT.md` | The procedure people paste into their agent. |
 | `tools/common.py` | ADB wrapper, UAD-ng list download/cache, `CORE_RE` guard, list parsing, records. |
+| `tools/connect.py` | Finds the phone over Wi-Fi via mDNS, pairs with a code, connects. |
 | `tools/backup.py` | Saves package lists, settings and default-app roles. Read-only. |
 | `tools/suggest.py` | Matches installed packages against UAD-ng and writes draft lists + report. Read-only. |
 | `tools/disable.py` | Applies one list with all guards (core, Unsafe, Expert, Home, keyboard, dialer/SMS). |

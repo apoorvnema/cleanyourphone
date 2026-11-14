@@ -14,6 +14,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as c  # noqa: E402
 
 
+def reviewed(path: str) -> set[str]:
+    """Package names on commented-out lines: the owner saw them and chose to keep them."""
+    out = set()
+    for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
+        words = line.lstrip("#").split()
+        if line.lstrip().startswith("#") and words:
+            name = words[1] if words[0] == "HOLD" and len(words) > 1 else words[0]
+            if c.PKG_RE.match(name):
+                out.add(name)
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("lists", nargs="+")
@@ -21,14 +33,15 @@ def main() -> None:
     a = ap.parse_args()
 
     c.require_device()
-    wanted = []
+    wanted, kept = [], set()
     for l in a.lists:
         wanted += c.read_list(l)
+        kept |= reviewed(l)
     installed, disabled = c.packages(), c.packages("-d")
     back = [p for p in dict.fromkeys(wanted) if p in installed and p not in disabled]
 
     uad = c.uad_list()
-    known = set(wanted) | disabled
+    known = set(wanted) | disabled | kept
     new = sorted(p for p in installed - known
                  if uad.get(p, {}).get("removal") == "Recommended" and uad[p].get("list") != "Google"
                  and not c.CORE_RE.match(p))

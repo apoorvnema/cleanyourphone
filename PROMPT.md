@@ -16,16 +16,18 @@ I want to debloat my Android phone: turn off the manufacturer's ads, trackers an
 don't use, without root. My phone is: <BRAND AND MODEL HERE>. Work on the real phone, step by step,
 and ask me before anything that depends on what I use.
 If `tools/` is not in your working folder, clone it first:
-`git clone <THIS REPO'S URL>` and work from there, so the tools keep their safety checks. Don't write
+`git clone https://github.com/samgoku26/cleanyourphone` and work from there, so the tools keep their safety checks. Don't write
 your own disable commands instead of `tools/disable.py`.
 
 Connect
 - Run `adb devices`. If the phone shows `unauthorized`, tell me to unlock it and tap **Allow** on the
   "Allow USB debugging?" prompt (and tick "Always allow from this computer").
-- No cable? On Android 11+ use Wireless debugging: ask me for the pairing code and port from
-  Developer options → Wireless debugging → Pair device with pairing code, then `adb pair` and
-  `adb connect`. Use only the address I give you; don't scan my network.
+- No cable? On Android 11+ use Wireless debugging: run `python3 tools/connect.py --model "<model>"`.
+  It finds the phone from its own mDNS announcement. If it isn't paired yet, ask me to open
+  Developer options → Wireless debugging → Pair device with pairing code and give you the 6 digits
+  (`--code`). Don't scan my network for IPs or ports.
 - With more than one device attached, set `PHONE_SERIAL` for every tool.
+- On Windows, run the tools with `python` instead of `python3`.
 
 Back up first
 - `python3 tools/backup.py`. It saves the package lists, settings and default apps to `backup/`.
@@ -59,7 +61,8 @@ Debloat
   only. The APK stays on the phone, and `restore.py` brings it back with `install-existing`.
   If every package is refused, stop and say so. Don't retry in a loop.
 - After the last list, wait 15 seconds (Android writes package state about 10 s after a change), then
-  `adb reboot`. When the phone is back up, run `python3 tools/check.py lists/<serial>/*.txt` and confirm
+  `adb reboot`. When the phone is back up (over Wi-Fi: ask me to turn Wireless debugging on again, since
+  Android turns it off at restart, then run `tools/connect.py`; no new code is needed), run `python3 tools/check.py lists/<serial>/*.txt` and confirm
   nothing came back on its own. Some skins re-enable a few packages at every boot. Note those in the
   list header and don't fight them.
 

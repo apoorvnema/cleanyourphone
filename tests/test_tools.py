@@ -49,9 +49,14 @@ class ToolsTest(unittest.TestCase):
         self.state.write_text(json.dumps(STATE))
         self.uad = self.tmp / "uad.json"
         self.uad.write_text(json.dumps(UAD))
-        adb = self.tmp / "adb"
-        adb.write_text(f"#!/bin/sh\nexec {sys.executable} -I {ROOT / 'tests' / 'fake_adb.py'} \"$@\"\n")
-        adb.chmod(adb.stat().st_mode | stat.S_IEXEC)
+        fake = ROOT / "tests" / "fake_adb.py"
+        if os.name == "nt":  # Windows cannot run a #!/bin/sh script, so use a .cmd wrapper
+            adb = self.tmp / "adb.cmd"
+            adb.write_text(f'@"{sys.executable}" -I "{fake}" %*\r\n')
+        else:
+            adb = self.tmp / "adb"
+            adb.write_text(f"#!/bin/sh\nexec \"{sys.executable}\" -I \"{fake}\" \"$@\"\n")
+            adb.chmod(adb.stat().st_mode | stat.S_IEXEC)
         self.env = dict(os.environ, ADB=str(adb), FAKE_ADB_STATE=str(self.state),
                         CLEANYOURPHONE_HOME=str(self.tmp / "home"))
         (self.tmp / "home").mkdir()
@@ -147,6 +152,46 @@ class ToolsTest(unittest.TestCase):
         r = self.run_tool("check.py", self.lst("com.miui.analytics"), "--fix")
         self.assertIn("com.miui.analytics", r.stdout)
         self.assertEqual(self.st()["disabled"], ["com.miui.analytics"])
+
+    def test_check_ignores_kept_packages(self):
+        r = self.run_tool("check.py", self.lst("com.miui.analytics", "# com.mi.globalbrowser  # kept",
+                                                "# HOLD com.miui.msa.global  # kept"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        new = r.stdout.split("not in your lists", 1)[1]
+        self.assertNotIn("com.mi.globalbrowser", new)
+        self.assertNotIn("com.miui.msa.global", new)
+        self.assertIn("com.miui.home", new)  # never reviewed, still reported
+
+    def _wifi_state(self, **extra):
+        s = self.st()
+        s.update({"online": False, "paired": False, "pair_code": "123456",
+                  "connect_addr": "192.168.1.50:41235", "mdns_name": "adb-FAKE123-abc",
+                  "mdns": [["adb-FAKE123-abc", "_adb-tls-pairing._tcp", "192.168.1.50:37001"]], **extra})
+        self.state.write_text(json.dumps(s))
+
+    def test_connect_pairs_and_connects(self):
+        self._wifi_state()
+        r = self.run_tool("connect.py", "--code", "123456", "--wait", "20", "--model", "redmi note 13")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("PHONE_SERIAL=192.168.1.50:41235", r.stdout)
+
+    def test_connect_already_paired(self):
+        self._wifi_state(paired=True,
+                         mdns=[["adb-FAKE123-abc", "_adb-tls-connect._tcp", "192.168.1.50:41235"]])
+        r = self.run_tool("connect.py", "--wait", "20")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("Connected: 192.168.1.50:41235", r.stdout)
+
+    def test_connect_wrong_model_skipped(self):
+        self._wifi_state(paired=True,
+                         mdns=[["adb-FAKE123-abc", "_adb-tls-connect._tcp", "192.168.1.50:41235"]])
+        r = self.run_tool("connect.py", "--wait", "5", "--model", "Pixel 9")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("is not 'Pixel 9'", r.stdout)
+
+    def test_connect_bad_code_refused(self):
+        r = self.run_tool("connect.py", "--code", "12; reboot")
+        self.assertNotEqual(r.returncode, 0)
 
     def test_shot(self):
         r = self.run_tool("shot.py", str(self.tmp / "a.png"), "HOME")
