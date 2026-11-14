@@ -1,0 +1,6 @@
+backup/
+lists/
+shots/
+work/
+__pycache__/
+*.pyc
