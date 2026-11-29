@@ -131,6 +131,15 @@ def device_label() -> str:
     return f"{props['ro.product.manufacturer']} {props['ro.product.model']} (Android {props['ro.build.version.release']})"
 
 
+def device_dir() -> str:
+    """Folder name for this phone's files in backup/, lists/, shots/ and work/: <model>-<serial>,
+    e.g. Redmi_Note_7-4c6aca1e. Uses the hardware serial (ro.serialno), so a USB and a Wi-Fi
+    connection to the same phone land in the same folder."""
+    model = shell("getprop ro.product.model").strip() or "phone"
+    sn = shell("getprop ro.serialno").strip() or os.environ.get("PHONE_SERIAL", "unknown")
+    return re.sub(r"[^A-Za-z0-9_.-]+", "_", f"{model}-{sn}").strip("_")
+
+
 # --------------------------------------------------------------------------- roles / guards
 
 def role_holders(role: str) -> set[str]:

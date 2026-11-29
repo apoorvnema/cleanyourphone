@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Disable every package in a debloat list, for user 0, one package per adb call.
 
-Usage: python3 tools/disable.py lists/<serial>/10-background.txt [--dry-run] [--allow-expert]
+Usage: python3 tools/disable.py lists/<model>-<serial>/10-background.txt [--dry-run] [--allow-expert]
                                 [--uninstall-fallback]
 Undo with tools/restore.py (uses the record this writes to ~/.cleanyourphone/records/).
 

@@ -27,13 +27,13 @@ Wireless debugging (`adb pair`) needs platform-tools 30 or newer; older copies b
 ```bash
 python3 tools/connect.py --model "Note 10 Pro"              # find the phone on Wi-Fi by itself
 python3 tools/backup.py                                   # save current state
-python3 tools/suggest.py                                  # write lists/<serial>/*.txt + report.md
-# review lists/<serial>/10-background.txt, uncomment apps you don't use in 20-apps.txt / 30-google.txt
-python3 tools/disable.py lists/<serial>/10-background.txt --dry-run
-python3 tools/disable.py lists/<serial>/10-background.txt
-python3 tools/shot.py shots/01.png HOME                   # look at the result
+python3 tools/suggest.py                                  # write lists/<model>-<serial>/*.txt + report.md
+# review lists/<model>-<serial>/10-background.txt, uncomment apps you don't use in 20-apps.txt / 30-google.txt
+python3 tools/disable.py lists/<model>-<serial>/10-background.txt --dry-run
+python3 tools/disable.py lists/<model>-<serial>/10-background.txt
+python3 tools/shot.py 01.png HOME                         # look at the result
 adb reboot
-python3 tools/check.py lists/<serial>/*.txt               # after reboot or a system update
+python3 tools/check.py lists/<model>-<serial>/*.txt       # after reboot or a system update
 ```
 
 ## Connecting over Wi-Fi
@@ -50,7 +50,7 @@ run `connect.py`; no new code is needed. `--model` keeps only the phone you mean
 ```bash
 python3 tools/restore.py                       # everything this tool ever changed on this phone
 python3 tools/restore.py --package com.x.y     # one app
-python3 tools/restore.py --list lists/<serial>/20-apps.txt
+python3 tools/restore.py --list lists/<model>-<serial>/20-apps.txt
 ```
 
 Or without these tools: `adb shell pm enable --user 0 <package>` (disabled) or
@@ -70,7 +70,7 @@ Or without these tools: `adb shell pm enable --user 0 <package>` (disabled) or
 
 ## After a system update
 
-Updates can turn things back on or add new bloat. Run `python3 tools/check.py lists/<serial>/*.txt`,
+Updates can turn things back on or add new bloat. Run `python3 tools/check.py lists/<model>-<serial>/*.txt`,
 and add `--fix` to disable what came back (with the same guards).
 
 ## Which phones and Android versions

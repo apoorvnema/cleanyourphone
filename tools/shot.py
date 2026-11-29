@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Take a screenshot from the phone, optionally after pressing keys or opening Home.
 
-Usage: python3 tools/shot.py shots/01-home.png [HOME|BACK|APP_SWITCH|...]
+Usage: python3 tools/shot.py 01-home.png [HOME|BACK|APP_SWITCH|...]
+A bare file name is saved to shots/<model>-<serial>/; a path with a folder is used as given.
 The phone must be unlocked. Banking and DRM apps give black screenshots; that is the app, not damage.
 """
 from __future__ import annotations
@@ -20,6 +21,8 @@ def main() -> None:
         c.die(__doc__)
     c.require_device()
     out = Path(sys.argv[1])
+    if out.parent == Path("."):
+        out = c.REPO / "shots" / c.device_dir() / out
     for key in sys.argv[2:]:
         if not key.replace("_", "").isalnum():
             c.die(f"not a key name: {key}")

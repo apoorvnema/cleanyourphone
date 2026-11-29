@@ -155,7 +155,7 @@ class ToolsTest(unittest.TestCase):
     def test_suggest_buckets(self):
         r = self.run_tool("suggest.py", "--uad-list", str(self.uad))
         self.assertEqual(r.returncode, 0, r.stderr)
-        out = ROOT / "lists" / "FAKE123"
+        out = ROOT / "lists" / "Redmi_Note_13-FAKE123"
         try:
             bg = (out / "10-background.txt").read_text()
             apps = (out / "20-apps.txt").read_text()
@@ -228,6 +228,33 @@ class ToolsTest(unittest.TestCase):
         r = self.run_tool("shot.py", str(self.tmp / "a.png"), "HOME")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue((self.tmp / "a.png").exists())
+
+    def test_shot_bare_name_goes_to_device_folder(self):
+        out = ROOT / "shots" / "Redmi_Note_13-FAKE123"
+        try:
+            r = self.run_tool("shot.py", "zz-test.png")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertTrue((out / "zz-test.png").exists())
+        finally:
+            (out / "zz-test.png").unlink(missing_ok=True)
+            if out.exists() and not any(out.iterdir()):
+                out.rmdir()
+
+    def test_backup_goes_to_device_folder(self):
+        dev = ROOT / "backup" / "Redmi_Note_13-FAKE123"
+        before = set(dev.glob("*")) if dev.exists() else set()
+        try:
+            r = self.run_tool("backup.py")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            made = set(dev.glob("*")) - before
+            self.assertEqual(len(made), 1)
+            self.assertTrue((made.pop() / "packages-installed.txt").exists())
+        finally:
+            import shutil
+            for d in set(dev.glob("*")) - before:
+                shutil.rmtree(d)
+            if dev.exists() and not any(dev.iterdir()):
+                dev.rmdir()
 
 
 if __name__ == "__main__":

@@ -30,14 +30,14 @@ Connect
 - On Windows, run the tools with `python` instead of `python3`.
 
 Back up first
-- `python3 tools/backup.py`. It saves the package lists, settings and default apps to `backup/`.
+- `python3 tools/backup.py`. It saves the package lists, settings and default apps to `backup/<model>-<serial>/` (e.g. `Redmi_Note_7-4c6aca1e`). Every tool uses that same device folder name in `backup/`, `lists/`, `shots/` and `work/`, so several phones can be cleaned from one checkout.
 - Tell me the record of every change lives in `~/.cleanyourphone/records/`, and that
   `python3 tools/restore.py` undoes all of it.
 
 Build the lists
 - `python3 tools/suggest.py`. It downloads the community list from
   [Universal Android Debloater Next Generation](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation)
-  (UAD-ng) and writes draft lists to `lists/<serial>/` plus a `report.md`. Read all of it.
+  (UAD-ng) and writes draft lists to `lists/<model>-<serial>/` plus a `report.md`. Read all of it.
 - `10-background.txt` (Recommended, no app icon: telemetry, ad services, OEM daemons) is active.
   Show me a short summary of what's in it, grouped by what it does, and take out anything I object to.
 - `20-apps.txt` and `30-google.txt` are commented out. Ask me with a checklist question which of these
@@ -56,7 +56,7 @@ Build the lists
 Debloat
 - Dry run first: `python3 tools/disable.py <list> --dry-run`, then for real. One list at a time,
   background list first.
-- After each list: take a screenshot (`python3 tools/shot.py shots/NN-name.png HOME`) and look at it,
+- After each list: take a screenshot (`python3 tools/shot.py NN-name.png HOME`; it goes to `shots/<model>-<serial>/`) and look at it,
   and ask me to check that calls, SMS, mobile data, Wi-Fi, the camera, notifications from my main apps
   and the fingerprint/face unlock still work. Fix it (`tools/restore.py --package <name>`) before moving on.
 - If `pm disable-user` is refused for a package (some Samsung and Xiaomi system apps are protected),
@@ -65,7 +65,7 @@ Debloat
   If every package is refused, stop and say so. Don't retry in a loop.
 - After the last list, wait 15 seconds (Android writes package state about 10 s after a change), then
   `adb reboot`. When the phone is back up (over Wi-Fi: ask me to turn Wireless debugging on again, since
-  Android turns it off at restart, then run `tools/connect.py`; no new code is needed), run `python3 tools/check.py lists/<serial>/*.txt` and confirm
+  Android turns it off at restart, then run `tools/connect.py`; no new code is needed), run `python3 tools/check.py lists/<model>-<serial>/*.txt` and confirm
   nothing came back on its own. Some skins re-enable a few packages at every boot. Note those in the
   list header and don't fight them.
 
@@ -87,7 +87,7 @@ Optional extras (offer them, don't do them unasked)
 Finish
 - Turn USB debugging off again (or Wireless debugging), unless I ask to keep it. Remind me to revoke
   USB debugging authorizations in Developer options.
-- Give me a short README in `work/` with what was disabled, how to bring any app back
+- Give me a short README in `work/<model>-<serial>/` with what was disabled, how to bring any app back
   (`python3 tools/restore.py --package <name>`), and what to run after a system update
   (`python3 tools/check.py ...`).
 

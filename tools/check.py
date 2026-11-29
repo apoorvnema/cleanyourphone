@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """After a system update: see which packages from your lists came back, and what new bloat arrived.
 
-Usage: python3 tools/check.py lists/<serial>/10-background.txt [more lists...] [--fix]
+Usage: python3 tools/check.py lists/<model>-<serial>/10-background.txt [more lists...] [--fix]
 --fix runs disable.py again on the packages that came back (same safety checks).
 """
 from __future__ import annotations

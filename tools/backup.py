@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Save the phone's package and settings state before anything is changed.
 
-Usage: python3 tools/backup.py            -> backup/<serial>-<time>/
+Usage: python3 tools/backup.py            -> backup/<model>-<serial>/<time>/
 Nothing on the phone is changed.
 """
 from __future__ import annotations
@@ -14,8 +14,8 @@ import common as c  # noqa: E402
 
 
 def main() -> None:
-    serial = c.require_device()
-    out = c.REPO / "backup" / f"{serial.replace(':', '_')}-{c.now()}"
+    c.require_device()
+    out = c.REPO / "backup" / c.device_dir() / c.now()
     out.mkdir(parents=True)
     dumps = {
         "packages-all.txt": "pm list packages -u -f",
@@ -41,6 +41,7 @@ def main() -> None:
     d = len(c.packages("-d"))
     print(f"Backed up {c.device_label()}: {n} packages installed, {d} already disabled.")
     print(f"Saved to {out}")
+    print(f"Device folder: {c.device_dir()} (used in backup/, lists/, shots/ and work/)")
 
 
 if __name__ == "__main__":

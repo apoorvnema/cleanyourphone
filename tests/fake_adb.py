@@ -125,7 +125,7 @@ elif cmd[:3] == ["cmd", "role", "get-role-holders"]:
     print(s["roles"].get(cmd[-1].split(".")[-1], ""))
 elif cmd[0] == "getprop":
     props = {"ro.product.manufacturer": "Xiaomi", "ro.product.model": "Redmi Note 13",
-             "ro.product.marketname": "Redmi Note 13",
+             "ro.product.marketname": "Redmi Note 13", "ro.serialno": "FAKE123",
              "ro.build.version.release": "14", "ro.build.version.sdk": "34"}
     print(props.get(cmd[1], "") if len(cmd) > 1 else "\n".join(f"[{k}]: [{v}]" for k, v in props.items()))
 elif cmd[0] == "input":
